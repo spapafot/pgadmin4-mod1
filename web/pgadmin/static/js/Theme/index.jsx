@@ -40,11 +40,12 @@ basicSettings = createTheme(basicSettings, {
     fontFamilyIcon: '"Font Awesome 5 Free"',
     fontFamilySourceCode: '"Source Code Pro", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
     fontFamily: [
-      'Roboto',
-      '"Helvetica Neue"',
+      'Inter',
       '-apple-system',
       'BlinkMacSystemFont',
       '"Segoe UI"',
+      'Roboto',
+      '"Helvetica Neue"',
       'Arial',
       'sans-serif',
       '"Apple Color Emoji"',
@@ -82,6 +83,7 @@ basicSettings = createTheme(basicSettings, {
           textTransform: 'none',
           padding: '2px 10px',
           fontSize: 'inherit',
+          letterSpacing: 0,
           '&.Mui-disabled': {
             opacity: 0.60,
           },
@@ -307,7 +309,7 @@ basicSettings = createTheme(basicSettings, {
         root: {
           fontSize: '0.875rem',
           lineHeight: '1.43em',
-          letterSpacing: '0.01071em',
+          letterSpacing: 0,
         },
         body1: {
           fontSize: '1em',
@@ -430,8 +432,12 @@ function getFinalTheme(baseTheme) {
             fontFamily: baseTheme.typography.fontFamily,
             fontSize: '0.875rem',
             lineHeight: '1.43em',
-            letterSpacing: '0.01071em',
+            letterSpacing: 0,
             height: '100vh',
+          },
+          '*:focus-visible': {
+            outline: `2px solid ${baseTheme.otherVars.focusRing}`,
+            outlineOffset: '2px',
           },
           '::-webkit-scrollbar,::-webkit-scrollbar-corner': {
             width: '1rem !important',
@@ -492,6 +498,12 @@ function getFinalTheme(baseTheme) {
         styleOverrides: {
           root: {
             lineHeight: '1.1876em',
+            borderRadius: baseTheme.otherVars.radiusSm,
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: baseTheme.otherVars.focusRing,
+              borderWidth: '1px',
+              boxShadow: `0 0 0 3px ${baseTheme.otherVars.focusRingShadow}`,
+            },
             '&.Mui-disabled .MuiOutlinedInput-notchedOutline': {
               borderColor: baseTheme.otherVars.inputBorderColor,
             },
@@ -634,6 +646,10 @@ function getFinalTheme(baseTheme) {
         styleOverrides: {
           root: {
             color: baseTheme.palette.text.primary,
+            borderRadius: baseTheme.otherVars.radiusSm,
+            '&:hover': {
+              backgroundColor: baseTheme.otherVars.surfaceHover,
+            },
             '&.Mui-disabled': {
               color: 'abc',
             }
@@ -877,6 +893,7 @@ function getFinalTheme(baseTheme) {
             },
             '&.Mui-selected': {
               color: baseTheme.otherVars.activeColor,
+              backgroundColor: baseTheme.otherVars.selectedBg,
             },
           },
           icon: {

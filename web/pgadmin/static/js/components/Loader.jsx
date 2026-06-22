@@ -26,15 +26,28 @@ const StyledBox = styled(Box)(({theme}) => ({
     display: 'flex',
     alignItems: 'center',
     margin: 'auto',
+    padding: theme.spacing(1.5, 2),
+    borderRadius: theme.otherVars.radiusMd,
+    backgroundColor: theme.name == 'dark'
+      ? 'rgba(17, 24, 39, 0.92)'
+      : 'rgba(255, 255, 255, 0.92)',
+    border: `1px solid ${theme.otherVars.borderColor}`,
+    boxShadow: theme.name == 'dark'
+      ? '0 12px 32px rgba(0, 0, 0, 0.35)'
+      : '0 12px 32px rgba(17, 24, 39, 0.12)',
     '.MuiTypography-root': {
       marginLeft: theme.spacing(1),
     },
     '& .Loader-icon': {
-      color: theme.otherVars.loader.color,
+      color: theme.otherVars.activeColor,
+      width: '20px !important',
+      height: '20px !important',
     },
     '& .Loader-message': {
       marginLeft: '0.5rem',
-      fontSize: '16px',
+      color: theme.palette.text.primary,
+      fontSize: '14px',
+      fontWeight: 500,
     }
   },
 }));

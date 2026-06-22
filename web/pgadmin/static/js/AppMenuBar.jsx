@@ -9,12 +9,15 @@
 import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { useEffect } from 'react';
-import { PrimaryButton } from './components/Buttons';
+import { DefaultButton, PgIconButton, PrimaryButton } from './components/Buttons';
 import { PgMenu, PgMenuDivider, PgMenuItem, PgSubMenu } from './components/Menu';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import AccountCircleRoundedIcon from '@mui/icons-material/AccountCircleRounded';
 import { usePgAdmin } from '../../static/js/PgAdminProvider';
 import { useForceUpdate } from './custom_hooks';
+import { SearchInputText, SEARCH_INPUT_SIZE } from './components/SearchInputText';
+import ModernIcon from './components/ModernIcon';
+import gettext from 'sources/gettext';
 
 
 const StyledBox = styled(Box)(({theme}) => ({
@@ -54,7 +57,79 @@ const StyledBox = styled(Box)(({theme}) => ({
       marginRight: '4px',
     }
   },
+  '&.AppMenuBar-modern': {
+    height: '56px',
+    padding: theme.spacing(0, 1.5),
+    gap: theme.spacing(1.5),
+    backgroundColor: theme.otherVars.surfaceBg,
+    color: theme.palette.text.primary,
+    borderBottom: `1px solid ${theme.otherVars.borderColor}`,
+    '& .AppMenuBar-logo': {
+      width: '112px',
+      height: '32px',
+      flexShrink: 0,
+    },
+    '& .AppMenuBar-menus': {
+      marginLeft: 0,
+      gap: theme.spacing(0.5),
+      '& .MuiButton-root': {
+        height: '32px',
+        borderColor: 'transparent',
+        backgroundColor: 'transparent',
+        color: theme.palette.text.primary,
+        '&:hover': {
+          borderColor: theme.otherVars.borderColor,
+          backgroundColor: theme.otherVars.surfaceHover,
+        },
+      },
+    },
+    '& .AppMenuBar-modernSearch': {
+      width: 'min(34vw, 360px)',
+      minWidth: '220px',
+      marginLeft: 'auto',
+      '& .MuiInputBase-root': {
+        height: '34px',
+        backgroundColor: theme.palette.background.default,
+      },
+    },
+    '& .AppMenuBar-context': {
+      minWidth: 0,
+      maxWidth: '220px',
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+      color: theme.palette.text.muted,
+      fontSize: '0.8rem',
+    },
+    '& .AppMenuBar-modernActions': {
+      display: 'flex',
+      alignItems: 'center',
+      gap: theme.spacing(0.5),
+    },
+    '& .AppMenuBar-userMenu': {
+      marginLeft: 0,
+      '& .MuiButton-root': {
+        height: '34px',
+        backgroundColor: theme.palette.background.default,
+        color: theme.palette.text.primary,
+        borderColor: theme.otherVars.borderColor,
+      },
+    },
+  },
 }));
+
+function findMenuItem(menuItems, name) {
+  for (const menuItem of menuItems || []) {
+    if(menuItem.name == name) {
+      return menuItem;
+    }
+    const found = findMenuItem(menuItem.getMenuItems?.(), name);
+    if(found) {
+      return found;
+    }
+  }
+  return null;
+}
 
 
 
@@ -68,6 +143,9 @@ export default function AppMenuBar() {
       forceUpdate();
     }, 100));
     pgAdmin.Browser.Events.on('pgadmin:refresh-app-menu', _.debounce(()=>{
+      forceUpdate();
+    }, 100));
+    pgAdmin.Browser.Events.on('pgadmin-browser:node:selected', _.debounce(()=>{
       forceUpdate();
     }, 100));
   }, []);
@@ -95,6 +173,7 @@ export default function AppMenuBar() {
   };
 
   const userMenuInfo = pgAdmin.Browser.utils.userMenuInfo;
+  const modernUI = Boolean(pgAdmin.modern_ui_enabled);
 
   const getPgMenu = (menu)=>{
     return menu.getMenuItems()?.map((menuItem, i)=>{
@@ -108,6 +187,100 @@ export default function AppMenuBar() {
     });
   };
 
+  const getMenuButton = (menu) => {
+    const ButtonComponent = modernUI ? DefaultButton : PrimaryButton;
+    return (
+      <ButtonComponent key={menu.label} data-label={menu.label}>
+        {menu.label}<KeyboardArrowDownIcon fontSize="small" />
+      </ButtonComponent>
+    );
+  };
+
+  const getMenuItemByName = (name) => {
+    for (const menu of pgAdmin.Browser.MainMenus || []) {
+      const found = findMenuItem(menu.getMenuItems?.(), name);
+      if(found) {
+        return found;
+      }
+    }
+    return null;
+  };
+
+  const openPreferences = () => {
+    getMenuItemByName('mnu_preferences')?.callback?.();
+  };
+
+  const openQuickSearch = () => {
+    pgAdmin.Browser.all_menus_cache?.help?.mnu_quick_search_help?.callback?.();
+  };
+
+  const currentContext = pgAdmin.Browser.tree?.selected?.()
+    ? pgAdmin.Browser.tree.getNodeDisplayPath(pgAdmin.Browser.tree.selected(), false)
+    : gettext('No object selected');
+
+  if(modernUI) {
+    return (
+      <StyledBox className="AppMenuBar-modern" data-test="app-menu-bar">
+        <div className='AppMenuBar-logo' />
+        <div className='AppMenuBar-menus'>
+          {pgAdmin.Browser.MainMenus?.map((menu)=>(
+            <PgMenu
+              menuButton={getMenuButton(menu)}
+              label={menu.label}
+              key={menu.name}
+            >
+              {getPgMenu(menu)}
+            </PgMenu>
+          ))}
+        </div>
+        <div className='AppMenuBar-modernSearch'>
+          <SearchInputText
+            searchText=""
+            onChange={()=>null}
+            size={SEARCH_INPUT_SIZE.FULL}
+            placeholder={gettext('Quick Search')}
+            readonly
+            onClick={openQuickSearch}
+          />
+        </div>
+        <div className='AppMenuBar-context' title={currentContext}>{currentContext}</div>
+        <div className='AppMenuBar-modernActions'>
+          <PgIconButton
+            title={gettext('Theme')}
+            icon={<ModernIcon name="Sun" />}
+            onClick={openPreferences}
+          />
+          <PgIconButton
+            title={gettext('Preferences')}
+            icon={<ModernIcon name="Settings" />}
+            onClick={openPreferences}
+          />
+        </div>
+        {userMenuInfo &&
+          <div className='AppMenuBar-userMenu'>
+            <PgMenu
+              menuButton={
+                <DefaultButton data-test="loggedin-username">
+                  <div className='AppMenuBar-gravatar'>
+                    {userMenuInfo.gravatar &&
+                    <img src={userMenuInfo.gravatar} width = "18" height = "18"
+                      alt ={`Gravatar for ${ userMenuInfo.username }`} />}
+                    {!userMenuInfo.gravatar && <AccountCircleRoundedIcon />}
+                  </div>
+                  { userMenuInfo.username }
+                  <KeyboardArrowDownIcon fontSize="small" />
+                </DefaultButton>
+              }
+              label={userMenuInfo.username}
+              align="end"
+            >
+              {userMenuInfo.menus.map((menuItem, i)=>getPgMenuItem(menuItem, i))}
+            </PgMenu>
+          </div>}
+      </StyledBox>
+    );
+  }
+
   return (
     <StyledBox data-test="app-menu-bar">
       <div className='AppMenuBar-logo' />
@@ -115,7 +288,7 @@ export default function AppMenuBar() {
         {pgAdmin.Browser.MainMenus?.map((menu)=>{
           return (
             <PgMenu
-              menuButton={<PrimaryButton key={menu.label} data-label={menu.label}>{menu.label}<KeyboardArrowDownIcon fontSize="small" /></PrimaryButton>}
+              menuButton={getMenuButton(menu)}
               label={menu.label}
               key={menu.name}
             >

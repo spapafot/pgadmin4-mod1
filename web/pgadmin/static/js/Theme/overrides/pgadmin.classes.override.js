@@ -27,5 +27,15 @@ export default function pgadminOverride(theme) {
     },
     '.text-muted': {
       color: theme.otherVars.textMuted
+    },
+    '.pgadmin-focus-ring, .pgadmin-focus-ring:focus-visible': {
+      outline: `2px solid ${theme.otherVars.focusRing}`,
+      outlineOffset: '2px',
+    },
+    '.pgadmin-modern-surface': {
+      color: theme.palette.text.primary,
+      backgroundColor: theme.otherVars.surfaceBg,
+      border: `1px solid ${theme.otherVars.borderColor}`,
+      borderRadius: theme.otherVars.radiusMd,
     }
   };}

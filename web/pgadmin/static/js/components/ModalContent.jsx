@@ -13,14 +13,16 @@ import { Box } from '@mui/material';
 
 const StyledBox = styled(Box)(({theme})=>({
   backgroundColor: theme.palette.background.default,
+  color: theme.palette.text.primary,
   display: 'flex',
   flexDirection: 'column',
   '& .ModalContent-footer': {
     display: 'flex',
     justifyContent: 'flex-end',
-    padding: '0.5rem',
+    padding: theme.spacing(1),
+    backgroundColor: theme.otherVars.surfaceBg,
     ...theme.mixins.panelBorder?.top,
-    gap: '5px',
+    gap: theme.spacing(1),
     '&.ModalContent-iconButtonStyle': {
       marginLeft: 'auto',
       marginRight: '4px'

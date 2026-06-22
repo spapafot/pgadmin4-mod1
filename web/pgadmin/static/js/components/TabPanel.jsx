@@ -15,6 +15,7 @@ import CustomPropTypes from '../custom_prop_types';
 
 const StyledBox = styled(Box)(({theme})=>({
   ...theme.mixins.tabPanel,
+  backgroundColor: theme.palette.background.default,
   '& .TabPanel-content':{
     height: '100%',
   }

@@ -8,9 +8,11 @@
 //////////////////////////////////////////////////////////////
 
 import PropTypes from 'prop-types';
+import { InputAdornment } from '@mui/material';
 
 import { InputText } from 'sources/components/FormComponents';
 import gettext from 'sources/gettext';
+import ModernIcon from './ModernIcon';
 
 
 export const SEARCH_INPUT_SIZE = {
@@ -24,15 +26,25 @@ export const SEARCH_INPUT_ALIGNMENT = {
 };
 
 export const SearchInputText = ({
-  searchText, onChange, placeholder, size, alignment
+  searchText, onChange, placeholder, size, alignment, style, ...otherProps
 }) => {
   const props = {
     placeholder: placeholder || gettext('Search'),
     style: {
-      width: size == SEARCH_INPUT_SIZE.FULL ? '100%' : '50%',
+      width: size == SEARCH_INPUT_SIZE.FULL ? '100%' : 'min(50%, 320px)',
+      minWidth: size == SEARCH_INPUT_SIZE.FULL ? undefined : '180px',
+      ...style,
     },
+    ...otherProps,
     value: searchText,
     onChange,
+    controlProps: {
+      startAdornment: (
+        <InputAdornment position="start">
+          <ModernIcon name="Search" size={15} />
+        </InputAdornment>
+      ),
+    },
   };
   if (alignment == SEARCH_INPUT_ALIGNMENT.RIGHT)
     props.style['marginLeft'] = 'auto';

@@ -94,7 +94,7 @@ export const PgMenuItem = (({hasCheck=false, checked=false, accesskey, shortcut,
         gap: '1px',
         color: 'text.muted',
         '.szh-menu__item--hover &': {
-          color: 'primary.contrastText',
+          color: 'text.muted',
         },
       }}
     >

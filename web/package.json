@@ -118,6 +118,7 @@
     "leaflet": "^1.9.4",
     "lodash": "4.*",
     "lossless-json": "^4.3.0",
+    "lucide-react": "^0.468.0",
     "marked": "^18.0.2",
     "moment": "^2.30.1",
     "moment-timezone": "^0.6.2",

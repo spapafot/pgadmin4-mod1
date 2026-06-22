@@ -111,12 +111,13 @@ let defaultLayout = {
   },
 };
 
-function Layouts({browser}) {
+function Layouts({browser, modernUI}) {
   const pgAdmin = usePgAdmin();
   const {config, enabled, currentWorkspace} = useWorkspace();
+  const headerOffset = modernUI ? 56 : 30;
   return (
     <ApplicationStateProvider>
-      <div style={{display: 'flex', height: (browser != 'Electron' ? 'calc(100% - 30px)' : '100%')}}>
+      <div style={{display: 'flex', height: (browser != 'Electron' ? `calc(100% - ${headerOffset}px)` : '100%')}}>
         {enabled && <WorkspaceToolbar/> }
         <Layout
           getLayoutInstance={(obj)=>{
@@ -157,6 +158,7 @@ function Layouts({browser}) {
 }
 Layouts.propTypes = {
   browser: PropTypes.string,
+  modernUI: PropTypes.bool,
 };
 
 export default function BrowserComponent({pgAdmin}) {
@@ -164,6 +166,7 @@ export default function BrowserComponent({pgAdmin}) {
   const {isLoading, failed, getPreferencesForModule} = usePreferences();
   let { name: browser } = useMemo(()=>getBrowser(), []);
   const [uiReady, setUiReady] = useState(false);
+  const modernUI = Boolean(pgAdmin.modern_ui_enabled);
   const confirmOnClose = getPreferencesForModule('browser').confirm_on_refresh_close;
   useBeforeUnload({
     enabled: confirmOnClose,
@@ -232,7 +235,7 @@ export default function BrowserComponent({pgAdmin}) {
         <ModalProvider>
           <NotifierProvider pgAdmin={pgAdmin} pgWindow={pgWindow} onReady={()=>setUiReady(true)}/>
           {browser != 'Electron' && <AppMenuBar />}
-          <Layouts browser={browser} />
+          <Layouts browser={browser} modernUI={modernUI} />
         </ModalProvider>
         <ObjectBreadcrumbs pgAdmin={pgAdmin} />
       </WorkspaceProvider>

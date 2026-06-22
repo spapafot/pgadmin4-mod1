@@ -10,11 +10,15 @@
 export default function szhMenuOverride(theme) {
   return {
     '& .szh-menu': {
-      padding: '4px 0px',
+      padding: '4px',
       zIndex: 1081,
-      backgroundColor: theme.palette.background.default,
+      backgroundColor: theme.otherVars.surfaceBg,
       color: theme.palette.text.primary,
-      border: `1px solid ${theme.otherVars.borderColor}`
+      border: `1px solid ${theme.otherVars.borderColor}`,
+      borderRadius: theme.otherVars.radiusMd,
+      boxShadow: theme.name == 'dark'
+        ? '0 12px 32px rgba(0, 0, 0, 0.4)'
+        : '0 12px 32px rgba(17, 24, 39, 0.12)',
     },
     '& .szh-menu__divider': {
       margin: 0,
@@ -22,16 +26,20 @@ export default function szhMenuOverride(theme) {
     },
     '& .szh-menu__item': {
       display: 'flex',
-      padding: '3px 12px',
+      alignItems: 'center',
+      minHeight: '28px',
+      padding: '4px 10px',
+      borderRadius: theme.otherVars.radiusSm,
       '&:after': {
         right: '0.75rem',
       },
       '&.szh-menu__item--active, &.szh-menu__item--hover': {
-        backgroundColor: theme.palette.primary.main,
-        color: theme.palette.primary.contrastText,
+        backgroundColor: theme.otherVars.selectedBg,
+        color: theme.palette.text.primary,
       },
       '&.szh-menu__item--disabled':{
         color: theme.palette.text.muted,
+        backgroundColor: 'transparent',
       }
     }
   };
